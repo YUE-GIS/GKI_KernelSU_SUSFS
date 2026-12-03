@@ -229,6 +229,16 @@ jobs:
           python3 "${{ github.workspace }}/.github/scripts/nova_selinux_fidelity_fix.py" \
             --src "${{ github.workspace }}/kernel/SukiSU-Ultra"
 
+      # Hot-path logging and the su-masquerade lookup are the two remaining
+      # timing fingerprints. Keep this after the fidelity patch: it anchors on
+      # the rewritten reject path.
+      - name: Silence KernelSU hot-path timing fingerprints
+        if: inputs.root_flavor == 'sukisu-ultra' && contains(inputs.feature_set, 'SUSFS')
+        shell: bash
+        run: |
+          python3 "${{ github.workspace }}/.github/scripts/nova_quiet_hotpath_fix.py" \
+            --src "${{ github.workspace }}/kernel/SukiSU-Ultra"
+
       - name: Mark No Root build metadata
         if: inputs.root_flavor == 'none'
         uses: ./.github/actions/mark-no-root-build-metadata
