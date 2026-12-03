@@ -220,6 +220,13 @@ jobs:
           flavor: ${{ inputs.root_flavor }}
           commit: ${{ inputs.root_commit }}
 
+      - name: Patch SELinux /access seqno for SUSFS builds
+        if: inputs.root_flavor == 'sukisu-ultra' && contains(inputs.feature_set, 'SUSFS')
+        shell: bash
+        run: |
+          python3 "${{ github.workspace }}/.github/scripts/nova_susfs_seqno_fix.py" \
+            --src "${{ github.workspace }}/kernel/SukiSU-Ultra"
+
       - name: Mark No Root build metadata
         if: inputs.root_flavor == 'none'
         uses: ./.github/actions/mark-no-root-build-metadata
